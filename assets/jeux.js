@@ -120,6 +120,9 @@ window.SV_JEUX = [
       'Une parcelle de 260 m sur 160 : mangrove, falaises, cité, hangars, souterrains',
       'Dix-huit créatures, une par lignée d\'Orvane, et la fièvre qui les tourne',
       'Un ciel contre toi, et des catastrophes : foudre, trombe, braises',
+      'Un combat nerveux : les coups s\'enchaînent, la série monte, la furie te déchaîne',
+      'Un corps qui casse : une jambe, un bras, ton sang, et l\'arme que tu lâches',
+      'Du son : la lame, les tirs, la voix des tournés, tes pas, le ciel',
       'Un atelier de trente recettes : soins, appâts, pièges, équipement',
       'Au clavier et à la souris, ou au doigt sur un téléphone tenu à l\'horizontale',
       'Ton coffre est gardé sur ton appareil. Le jeu lit Orvane et ne lui renvoie rien, pour l\'instant'

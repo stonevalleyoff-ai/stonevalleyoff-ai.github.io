@@ -96,12 +96,12 @@ Les autres jeux ont chacun leur dépôt et leur adresse (`/stonevalley/`, `/Lisi
 | `hors-cordon/index.html` | la page : la fiche de départ, le bouton « Jouer », le lancement du moteur |
 | `hors-cordon/index.js`, `index.audio.worklet.js` | le chargeur de Godot 4.3 |
 | `hors-cordon/moteur.wasm` | le moteur de Godot, compressé (8 Mo ; 35 une fois ouvert). Il ne change pas d'une version du jeu à l'autre : le dépôt ne le garde qu'une fois |
-| `hors-cordon/paquet.wasm` | le jeu lui-même, compressé (1 Mo) : c'est lui qui change à chaque version |
+| `hors-cordon/paquet.wasm` | le jeu lui-même, compressé (1,7 Mo, dont 0,4 pour ses bruitages) : c'est lui qui change à chaque version |
 
 - **Le mettre à jour** : dans le dépôt du jeu, `ORVANE=<dépôt orvane> outils/page-portail.sh <ce dépôt>` refait les cinq fichiers. Rien ne s'écrit à la main dans `hors-cordon/`.
 - **L'essayer** : dans le dépôt du jeu, `node outils/portail.js <ce dépôt> <captures>` ouvre le portail à son adresse de production sans rien publier (un Chromium, un téléphone couché, tactile) : l'accueil, la fiche, « Jouer », le monde d'Orvane lu en ligne, le jeu rechargé sans le monde, le coffre gardé, un contrat lancé au doigt. L'essai du portail, lui, vérifie la fiche et la page sans lancer le moteur.
 - **Le monde d'Orvane** : le jeu lit le monde publié (`/orvane/mondes/orvane/`), qui est au même site. Sans réseau, il reprend sa dernière lecture, sinon une copie livrée avec lui. **Il ne lui renvoie rien** : le jour où il le fera, la confidentialité (`legal/confidentialite.html`, « Ce qui reste sur votre appareil ») devra le dire.
-- **Ce qu'il garde** : le coffre du joueur, dans le navigateur (IndexedDB, la base `/userfs`). Pas de compte, pas de cookie, aucune demande à un autre site : ses polices sont celles du portail (`../assets/polices/`).
+- **Ce qu'il garde** : le coffre du joueur, et son choix de couper le son, dans le navigateur (IndexedDB, la base `/userfs`). Pas de compte, pas de cookie, aucune demande à un autre site : ses polices sont celles du portail (`../assets/polices/`).
 - **Le service worker** du portail ne le garde pas et n'y touche pas : le jeu ne s'ouvre pas sans réseau.
 - **Au doigt**, « Jouer » demande le plein écran couché là où le navigateur le permet (un téléphone Android). Sur un iPhone, on tourne l'appareil.
 - **Ce qui n'est pas fait** : aucun essai sur un vrai téléphone ; le jeu n'a pas de son ; il n'a pas d'application installable à lui (dans l'application du portail, il s'ouvre dedans).
