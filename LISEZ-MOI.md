@@ -12,6 +12,7 @@ Des pages statiques, sans dépendance ni étape de construction : ce qui est dan
 | `boutique.html` | la boutique : les abonnements, les jeux et contenus à vendre, la caisse |
 | `legal/` | les conditions d'utilisation, les conditions de vente, la confidentialité, les cookies, les mentions légales |
 | `404.html` | la page des adresses perdues |
+| `hors-cordon/` | le jeu Hors-Cordon lui-même : le seul que le portail sert (voir « Hors-Cordon ») |
 
 | fichier | rôle |
 | --- | --- |
@@ -84,7 +85,26 @@ Installée, elle s'ouvre en plein écran, sans barre de navigateur, et les jeux 
 
 ## Ajouter un jeu
 
-Dans `assets/jeux.js`, copier une entrée et changer ses textes, ses couleurs (`teinte`, `claire`) et son lien. Poser ses images dans `images/jeux/<id>/`. La une, les vignettes, la fiche, le pied et la bibliothèque le prennent seuls. Ajouter son adresse à `sitemap.xml`.
+Dans `assets/jeux.js`, copier une entrée et changer ses textes, ses couleurs (`teinte`, `claire`) et son lien. Poser ses images dans `images/jeux/<id>/`. La une, les vignettes, la fiche, le pied et la bibliothèque le prennent seuls. Ajouter son adresse à `sitemap.xml`, sa couverture à `SOCLE` dans `sw.js` (et changer le numéro de `CACHE`), son nom aux textes de `legal/` et à la description de `index.html` ; l'essai compte les jeux (`outils/essai.js`).
+
+## Hors-Cordon : le jeu que le portail sert
+
+Les autres jeux ont chacun leur dépôt et leur adresse (`/stonevalley/`, `/Lisiere/`…). Hors-Cordon, lui, est dans ce dépôt, au dossier `hors-cordon/` : son adresse est https://stonevalleyoff-ai.github.io/hors-cordon/. Ses sources sont dans un dépôt privé (`Fourretout`, dossier `hors-cordon/godot`) ; seul le jeu exporté est ici.
+
+| fichier | rôle |
+| --- | --- |
+| `hors-cordon/index.html` | la page : la fiche de départ, le bouton « Jouer », le lancement du moteur |
+| `hors-cordon/index.js`, `index.audio.worklet.js` | le chargeur de Godot 4.3 |
+| `hors-cordon/moteur.wasm` | le moteur de Godot, compressé (8 Mo ; 35 une fois ouvert). Il ne change pas d'une version du jeu à l'autre : le dépôt ne le garde qu'une fois |
+| `hors-cordon/paquet.wasm` | le jeu lui-même, compressé (1 Mo) : c'est lui qui change à chaque version |
+
+- **Le mettre à jour** : dans le dépôt du jeu, `ORVANE=<dépôt orvane> outils/page-portail.sh <ce dépôt>` refait les cinq fichiers. Rien ne s'écrit à la main dans `hors-cordon/`.
+- **L'essayer** : dans le dépôt du jeu, `node outils/portail.js <ce dépôt> <captures>` ouvre le portail à son adresse de production sans rien publier (un Chromium, un téléphone couché, tactile) : l'accueil, la fiche, « Jouer », le monde d'Orvane lu en ligne, le jeu rechargé sans le monde, le coffre gardé, un contrat lancé au doigt. L'essai du portail, lui, vérifie la fiche et la page sans lancer le moteur.
+- **Le monde d'Orvane** : le jeu lit le monde publié (`/orvane/mondes/orvane/`), qui est au même site. Sans réseau, il reprend sa dernière lecture, sinon une copie livrée avec lui. **Il ne lui renvoie rien** : le jour où il le fera, la confidentialité (`legal/confidentialite.html`, « Ce qui reste sur votre appareil ») devra le dire.
+- **Ce qu'il garde** : le coffre du joueur, dans le navigateur (IndexedDB, la base `/userfs`). Pas de compte, pas de cookie, aucune demande à un autre site : ses polices sont celles du portail (`../assets/polices/`).
+- **Le service worker** du portail ne le garde pas et n'y touche pas : le jeu ne s'ouvre pas sans réseau.
+- **Au doigt**, « Jouer » demande le plein écran couché là où le navigateur le permet (un téléphone Android). Sur un iPhone, on tourne l'appareil.
+- **Ce qui n'est pas fait** : aucun essai sur un vrai téléphone ; le jeu n'a pas de son ; il n'a pas d'application installable à lui (dans l'application du portail, il s'ouvre dedans).
 
 ## L'essai
 
@@ -92,7 +112,7 @@ Dans `assets/jeux.js`, copier une entrée et changer ses textes, ses couleurs (`
 node outils/essai.js [dossier où poser des images]
 ```
 
-Dans Chromium (il lui faut Playwright), contre un faux service de comptes local (`outils/faux-service.js`) : aucun vrai e-mail ne part, aucun compte n'est créé, aucun paiement n'a lieu. 77 vérifications : l'accueil et les fiches, créer un compte, les liens des e-mails, le profil, la sécurité, la bibliothèque (et où l'on en est dans Lisière), les achats, l'abonnement (résilier, reprendre), la boutique et sa caisse, télécharger ses données, supprimer son compte, la session commune aux jeux, le portail tel qu'il est avant que la base ne connaisse la boutique, les textes légaux et leurs liens, un téléphone, l'application installable (manifeste, service worker, ouverture sans réseau, la mise à jour quand une version nouvelle est publiée).
+Dans Chromium (il lui faut Playwright), contre un faux service de comptes local (`outils/faux-service.js`) : aucun vrai e-mail ne part, aucun compte n'est créé, aucun paiement n'a lieu. 81 vérifications : l'accueil et les fiches (dont celle de Hors-Cordon, et sa page, sans lancer le moteur), créer un compte, les liens des e-mails, le profil, la sécurité, la bibliothèque (et où l'on en est dans Lisière), les achats, l'abonnement (résilier, reprendre), la boutique et sa caisse, télécharger ses données, supprimer son compte, la session commune aux jeux, le portail tel qu'il est avant que la base ne connaisse la boutique, les textes légaux et leurs liens, un téléphone, l'application installable (manifeste, service worker, ouverture sans réseau, la mise à jour quand une version nouvelle est publiée).
 
 Pour voir le site sur sa machine avec le faux service (comptes `ada@exemple.fr`, `bob@exemple.fr`… mot de passe `bon`) : `node outils/faux-service.js 8136`, servir ce dossier (`python3 -m http.server 8137`), puis ouvrir `http://127.0.0.1:8137/?service=http://127.0.0.1:8136`. Sur sa propre machine seulement, la page accepte un autre service de comptes dans son adresse : c'est ce dont l'essai se sert.
 

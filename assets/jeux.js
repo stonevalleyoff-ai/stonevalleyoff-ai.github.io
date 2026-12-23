@@ -105,6 +105,28 @@ window.SV_JEUX = [
     couverture: 'images/jeux/neuralarena/couverture.jpg', captures: ['images/jeux/neuralarena/capture-1.jpg', 'images/jeux/neuralarena/capture-2.jpg', 'images/jeux/neuralarena/capture-3.jpg']
   },
   {
+    id: 'hors-cordon', genre: 'jeu', nom: 'Hors-Cordon', teinte: '#3a6fb5', claire: '#9dc0ee',
+    etat: 'Alpha', categorie: 'Extraction · Survie', joueurs: '1 joueur', compte: 'Sans compte',
+    plateformes: 'Navigateur, clavier et souris ou tactile',
+    lien: 'https://stonevalleyoff-ai.github.io/hors-cordon/',
+    accroche: 'Passe le cordon. Fais le travail. Ressors.',
+    resume: 'Un jeu d\'extraction en 3D. Tu prends un contrat, tu débarques dans la mangrove d\'Orvane, et tu en ressors, ou pas, avec ce que tu as pris.',
+    recit: [
+      'Au-delà du cordon, la mangrove est aux tournés : des bêtes prises par une fièvre. Toi, tu es le Passeur. À l\'Écluse, le tableau du jour affiche ses contrats : une prise de sang, une purge, un relais à tenir, des survivants à ramener, un relevé à faire sans tuer.',
+      'Sur place, rien ne t\'aide. La parcelle est vaste, avec ses falaises, sa cité abandonnée et ses galeries. Le ciel change et il use : grêle, pluie noire, vent rouge. Le bruit attire. Tu remplis l\'objectif, tu tiens soixante secondes à l\'extraction, et ce que tu rapportes nourrit l\'atelier. Si tu tombes, tu perds ton sac.'
+    ],
+    forts: [
+      'Cinq contrats, tirés du monde d\'Orvane tel qu\'il est le jour où tu joues',
+      'Une parcelle de 260 m sur 160 : mangrove, falaises, cité, hangars, souterrains',
+      'Dix-huit créatures, une par lignée d\'Orvane, et la fièvre qui les tourne',
+      'Un ciel contre toi, et des catastrophes : foudre, trombe, braises',
+      'Un atelier de trente recettes : soins, appâts, pièges, équipement',
+      'Au clavier et à la souris, ou au doigt sur un téléphone tenu à l\'horizontale',
+      'Ton coffre est gardé sur ton appareil. Le jeu lit Orvane et ne lui renvoie rien, pour l\'instant'
+    ],
+    couverture: 'images/jeux/hors-cordon/couverture.jpg', captures: ['images/jeux/hors-cordon/capture-1.jpg', 'images/jeux/hors-cordon/capture-2.jpg', 'images/jeux/hors-cordon/capture-3.jpg']
+  },
+  {
     id: 'orvane', genre: 'monde', nom: 'Orvane', teinte: '#3f7f8c', claire: '#8fc9d4',
     etat: 'Le monde', categorie: 'Le monde partagé', joueurs: 'Tous les joueurs', compte: 'Sans compte',
     plateformes: 'Navigateur',

@@ -9,7 +9,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const SITE = path.join(__dirname, '..'), { creer } = require('./faux-service.js'), IMAGES = process.argv[2] || null;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let ok = true, n = 0;
 const verif = (c, m) => { n++; ok = ok && !!c; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 (async () => {
@@ -36,18 +36,32 @@ const verif = (c, m) => { n++; ok = ok && !!c; console.log((c ? '  ✓ ' : '  �
   console.log('1. L\'accueil et les fiches');
   let p = await ouvrir(AVEC);
   const jeux = await p.locator('#liste-jeux .jeu').evaluateAll(l => l.map(e => ({ nom: e.querySelector('h3').textContent, jouer: e.querySelector('.bas a').href, fiche: e.querySelector('h3 a').getAttribute('href') })));
-  verif(jeux.length === 5 && jeux.every(j => j.jouer.startsWith('https://stonevalleyoff-ai.github.io/') && /^jeu\.html\?j=/.test(j.fiche)), `cinq vignettes, chacune sa fiche et son bouton Jouer : ${jeux.map(j => j.nom).join(', ')}`);
-  verif(await p.locator('#une h1').innerText() === 'Stone Valley' && await p.locator('#une-rail button').count() === 6, 'la une montre le premier jeu ; son rail en propose six (les jeux et le monde)');
+  verif(jeux.length === 6 && jeux.every(j => j.jouer.startsWith('https://stonevalleyoff-ai.github.io/') && /^jeu\.html\?j=/.test(j.fiche)), `six vignettes, chacune sa fiche et son bouton Jouer : ${jeux.map(j => j.nom).join(', ')}`);
+  verif(await p.locator('#une h1').innerText() === 'Stone Valley' && await p.locator('#une-rail button').count() === 7, 'la une montre le premier jeu ; son rail en propose sept (les jeux et le monde)');
   await p.locator('#une-rail button').nth(1).click();
   verif(await p.locator('#une h1').innerText() === 'Lisière' && await p.locator('#une-rail button').nth(1).getAttribute('aria-pressed') === 'true', 'un clic sur le rail change la une');
   await p.waitForLoadState('networkidle'); const attendues = await p.locator('#liste-jeux .image img, #une-rail img').count();
   const cassees = await p.evaluate(() => Promise.all(Array.from(document.images).map(i => i.decode().then(() => null, () => i.getAttribute('src')))).then(l => l.filter(Boolean)));
-  verif(cassees.length === 0 && attendues === 11, 'toutes les images de l\'accueil se chargent : cinq vignettes, six au rail' + (cassees.length ? ' (manquent : ' + cassees.join(', ') + ')' : ''));
+  verif(cassees.length === 0 && attendues === 13, 'toutes les images de l\'accueil se chargent : six vignettes, sept au rail' + (cassees.length ? ' (manquent : ' + cassees.join(', ') + ')' : ''));
   verif(await p.locator('#bande-monde a').first().getAttribute('href') === 'https://stonevalleyoff-ai.github.io/orvane/monde/' && await p.locator('#entete a[href$="compte.html#creer"]').count() === 1, 'la bande d\'Orvane mène à l\'Observatoire ; l\'en-tête propose de créer un compte');
   await image(p, 'accueil');
   await p.goto(BASE + 'jeu.html?j=portefaix');
   verif(await p.locator('h1').innerText() === 'Portefaix' && await p.title() === 'Portefaix · StoneValley' && await p.locator('.encart a.bouton').getAttribute('href') === 'https://stonevalleyoff-ai.github.io/Portefaix/', 'la fiche d\'un jeu : son nom, son titre de page, son bouton');
   await image(p, 'fiche');
+  // Hors-Cordon : le seul jeu que le portail sert lui-même (le dossier hors-cordon/, fait dans le dépôt du jeu par outils/page-portail.sh).
+  // Sa fiche, puis sa page, sans lancer le moteur : le jeu lancé est essayé de son côté (outils/portail.js, dans son dépôt).
+  await p.goto(BASE + 'jeu.html?j=hors-cordon');
+  const lienHC = await p.locator('.encart a.bouton').getAttribute('href');
+  verif(await p.locator('h1').innerText() === 'Hors-Cordon' && await p.locator('.fiche-une .puce.etat').textContent() === 'Alpha' && lienHC === 'https://stonevalleyoff-ai.github.io/hors-cordon/'
+    && await p.locator('.captures img').count() === 3, 'Hors-Cordon : sa fiche le dit en Alpha, montre trois images, et son bouton mène au dossier que le portail sert');
+  const demandes = []; p.on('request', q => demandes.push(q.url()));
+  await p.goto(BASE + new URL(lienHC).pathname.slice(1)); await p.waitForLoadState('networkidle');
+  const pieces = await p.evaluate(() => Promise.all(['index.js', 'index.audio.worklet.js', 'moteur.wasm', 'paquet.wasm'].map(f => fetch(f, { method: 'HEAD' }).then(q => q.ok))));
+  verif(await p.title() === 'Hors-Cordon · StoneValley' && await p.locator('#jouer').isVisible() && await p.evaluate(() => typeof Engine === 'function')
+    && await p.locator('.bandeau a[href="../"]').count() === 1 && pieces.length === 4 && pieces.every(Boolean), 'sa page : la fiche de départ et son bouton, le lien de retour au portail, le moteur et le paquet du jeu sont là');
+  verif(demandes.length > 3 && demandes.every(u => u.startsWith(BASE)) && await p.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "Alegreya Sans"'))),
+    'elle ne demande rien à un autre site (les polices sont celles du portail)' + (demandes.some(u => !u.startsWith(BASE)) ? ' : ' + demandes.filter(u => !u.startsWith(BASE)).join(', ') : ''));
+  p.removeAllListeners('request');
   await p.goto(BASE + 'jeu.html?j=rien');
   verif((await p.locator('h1').innerText()).includes('pas au catalogue'), 'un jeu inconnu : c\'est dit');
   await p.goto(BASE + 'nulle-part');
@@ -111,7 +125,7 @@ const verif = (c, m) => { n++; ok = ok && !!c; console.log((c ? '  ✓ ' : '  �
   console.log('5. La bibliothèque, les achats, l\'abonnement');
   await p.click('[data-p="bibliotheque"]');
   await p.waitForSelector('#b-contenus li', { timeout: 8000 }).catch(() => {});
-  verif(await p.locator('#b-jeux li').count() === 5 && (await p.locator('#b-contenus').innerText()).includes('Le carnet relié'), 'la bibliothèque : les cinq jeux, et le contenu acheté');
+  verif(await p.locator('#b-jeux li').count() === 6 && (await p.locator('#b-contenus').innerText()).includes('Le carnet relié'), 'la bibliothèque : les six jeux, et le contenu acheté');
   await p.waitForSelector('#b-jeux li[data-jeu="lisiere"] .avancee', { timeout: 8000 }).catch(() => {});
   const avLisiere = await p.locator('#b-jeux li[data-jeu="lisiere"] .avancee').innerText().catch(() => '');
   verif(/Partie en cours : Le monde d.Orvane, jour 3 · 2 nuits tenues · Prairie, été · 5 régions découvertes — gardée il y a 2 heures\./.test(avLisiere) && /Ton record : 4 nuits tenues \(2e au tableau des scores\) · 6 parties finies\./.test(avLisiere)
@@ -143,7 +157,7 @@ const verif = (c, m) => { n++; ok = ok && !!c; console.log((c ? '  ✓ ' : '  �
   console.log('6. La boutique');
   await p.goto(BASE + 'boutique.html');
   await p.waitForSelector('#abos .offre', { timeout: 8000 }).catch(() => {});
-  verif(await p.locator('#abos .offre').count() === 1 && await p.locator('#produits .offre').count() === 7 && !(await p.locator('main').innerText()).includes('Pas encore en vente'), 'le catalogue : une formule, deux contenus, les cinq jeux gratuits ; ce qui n\'est pas actif ne se voit pas');
+  verif(await p.locator('#abos .offre').count() === 1 && await p.locator('#produits .offre').count() === 8 && !(await p.locator('main').innerText()).includes('Pas encore en vente'), 'le catalogue : une formule, deux contenus, les six jeux gratuits ; ce qui n\'est pas actif ne se voit pas');
   verif((await p.locator('#abos .offre').innerText()).includes('Gérer mon abonnement') && (await p.locator('#produits .offre').first().innerText()).includes('Dans ta bibliothèque'), 'ce qu\'on a déjà : « gérer », « dans ta bibliothèque », pas « acheter »');
   await image(p, 'boutique');
   await p.click('[data-produit="portefaix-tenues"]');
@@ -201,7 +215,7 @@ const verif = (c, m) => { n++; ok = ok && !!c; console.log((c ? '  ✓ ' : '  �
 
   console.log('9. Avant que la base ne connaisse la boutique (le portail tel qu\'il s\'ouvre aujourd\'hui)');
   p = await ouvrir('boutique.html' + SANS);
-  verif(await dit(p, '#abos', /Aucune formule/) && await dit(p, '#produits', /gratuitement/) && await p.locator('#produits .offre').count() === 5, 'la boutique : rien à vendre, c\'est dit, et les cinq jeux gratuits');
+  verif(await dit(p, '#abos', /Aucune formule/) && await dit(p, '#produits', /gratuitement/) && await p.locator('#produits .offre').count() === 6, 'la boutique : rien à vendre, c\'est dit, et les six jeux gratuits');
   await p.goto(BASE + 'compte.html'); await entrer(p, 'cleo@exemple.fr');
   await p.click('[data-p="bibliotheque"]'); await p.waitForTimeout(400);
   verif(await p.locator('#b-jeux .avancee').count() === 0 && await p.locator('#b-jeux li[data-jeu="lisiere"] a.bouton:not(.calme)').innerText() === 'Jouer',
@@ -251,12 +265,14 @@ const verif = (c, m) => { n++; ok = ok && !!c; console.log((c ? '  ✓ ' : '  �
   verif(manifeste.name === 'StoneValley' && manifeste.display === 'standalone' && manifeste.scope === '/' && icones.length === 4 && icones.every(c => c === 200) && manifeste.icons.some(i => i.purpose === 'maskable')
     && (await p.request.get(BASE + 'images/icones/apple-touch-icon.png')).status() === 200, 'le manifeste : un nom, le plein écran, quatre icônes qui existent (dont une découpable), et celle de l\'iPhone');
   await p.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 10000 }).catch(() => {});
-  await p.waitForFunction(() => caches.open('stonevalley-portail-3').then(c => c.keys()).then(k => k.length >= 20), null, { timeout: 10000 }).catch(() => {});
+  await p.waitForFunction(() => caches.open('stonevalley-portail-4').then(c => c.keys()).then(k => k.length >= 20), null, { timeout: 10000 }).catch(() => {});
   verif(await p.evaluate(() => !!navigator.serviceWorker.controller), 'le service worker est en place et tient la page');
   const passe = await p.evaluate(() => fetch('/stonevalley/quelque-chose.js').then(r => r.status));
-  verif(passe === 404 && await p.evaluate(() => caches.open('stonevalley-portail-3').then(c => c.keys()).then(k => !k.some(r => /stonevalley\/quelque/.test(r.url)))), 'il laisse passer l\'adresse d\'un jeu sans y toucher ni la garder');
+  verif(passe === 404 && await p.evaluate(() => caches.open('stonevalley-portail-4').then(c => c.keys()).then(k => !k.some(r => /stonevalley\/quelque/.test(r.url)))), 'il laisse passer l\'adresse d\'un jeu sans y toucher ni la garder');
+  const servi = await p.evaluate(() => fetch('/hors-cordon/index.js').then(r => r.status));
+  verif(servi === 200 && await p.evaluate(() => caches.open('stonevalley-portail-4').then(c => c.keys()).then(k => !k.some(r => /hors-cordon\/index/.test(r.url)))), 'il laisse passer de même Hors-Cordon, que le portail sert lui-même, sans le garder');
   await p.context().setOffline(true);
-  await p.goto(BASE); const horsLigne = await p.locator('#liste-jeux .jeu').count() === 5 && await p.locator('#une h1').innerText() === 'Stone Valley';
+  await p.goto(BASE); const horsLigne = await p.locator('#liste-jeux .jeu').count() === 6 && await p.locator('#une h1').innerText() === 'Stone Valley';
   await p.goto(BASE + 'jeu.html?j=lisiere'); const ficheHorsLigne = await p.locator('h1').innerText() === 'Lisière';
   await p.goto(BASE + 'legal/cgu.html'); const cguHorsLigne = (await p.locator('article h1').innerText()).includes('Conditions');
   await p.context().setOffline(false);
@@ -274,7 +290,7 @@ const verif = (c, m) => { n++; ok = ok && !!c; console.log((c ? '  ✓ ' : '  �
   publie = new Date(publie.getTime() + 60000);
   let charge = p.waitForEvent('load', { timeout: 8000 }).then(() => true, () => false);
   await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  const rechargee = await charge && await p.evaluate(() => !window.vieille && window.SV_MAJ.publiee) === publie.getTime() && await p.locator('#liste-jeux .jeu').count() === 5;
+  const rechargee = await charge && await p.evaluate(() => !window.vieille && window.SV_MAJ.publiee) === publie.getTime() && await p.locator('#liste-jeux .jeu').count() === 6;
   verif(datee && pareille && rechargee, 'une publication nouvelle : revenue au premier plan, la page se recharge d\'elle-même sur elle (rien de neuf : elle ne bouge pas)');
   await p.goto(BASE + 'compte.html' + AVEC); await p.waitForLoadState('networkidle');
   await p.fill('#c-email', 'quelqu@exemple.fr');
