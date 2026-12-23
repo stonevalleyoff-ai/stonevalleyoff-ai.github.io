@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hors-Cordon · StoneValley</title>
+<meta name="description" content="Hors-Cordon, en alpha : un jeu d'extraction en 3D dans la mangrove d'Orvane. Choisis un contrat, débarque, tiens sous un ciel hostile, et ressors avec ce que tu as pris.">
+<meta name="theme-color" content="#15232a">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/icones/apple-touch-icon.png">
+<style>
+/* Mise en page : un écran de jeu. Avant la partie, une fiche de mission en papier posée sur la nuit de la Salle des cartes ;
+   pendant la partie, le canevas du jeu remplit la page. Les commandes au doigt sont dans le jeu lui-même. Un seul thème, sombre, voulu. */
+:root {
+  --nuit: #15232a;
+  --nuit-2: #1d3038;
+  --papier: #e6dcc2;
+  --papier-2: #d8cba9;
+  --encre: #2a2420;
+  --encre-douce: #5b5146;
+  --moutarde: #e9c54b;
+  --moutarde-fonce: #c9a32e;
+  --sauge: #7fa86a;
+  --rouille: #c8643a;
+  --goteose: #2f6fd0;
+  --brume: #a9bcbf;
+  --voile: rgba(21, 35, 42, 0.55);
+  --voile-fort: rgba(21, 35, 42, 0.78);
+  --font-titre: "Bricolage Grotesque", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --font-texte: "Open Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+/* (la fiche de départ est une grille : sans cette règle, l'attribut hidden ne la cacherait pas) */
+[hidden] { display: none !important; }
+/* la page ne compte sur aucune remise à zéro de son hôte : elle pose les siennes */
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, p, dl, dd { margin: 0; }
+body {
+  background: var(--nuit);
+  color: var(--papier);
+  font-family: var(--font-texte);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* le canevas de Godot : il remplit la fenêtre (Godot le redimensionne lui-même) */
+#canvas {
+  position: fixed; inset: 0;
+  display: block;
+  width: 100%; height: 100%;
+  background: var(--nuit);
+  touch-action: none;
+  outline: none;
+}
+#canvas:focus { outline: none; }
+
+/* --- la fiche de départ --- */
+#accueil {
+  position: fixed; inset: 0;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background:
+    repeating-linear-gradient(0deg, transparent 0 46px, rgba(169, 188, 191, 0.05) 46px 47px),
+    radial-gradient(ellipse at 30% 20%, var(--nuit-2), var(--nuit) 70%);
+  z-index: 5;
+}
+.fiche {
+  width: min(100%, 760px);
+  background: var(--papier);
+  color: var(--encre);
+  border: 3px solid var(--encre);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+  display: grid;
+  min-width: 0;
+}
+.bandeau {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px;
+  padding: 10px 20px;
+  background: #97b1d1;
+  border-bottom: 3px solid var(--encre);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.bandeau span:last-child { font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: var(--encre-douce); }
+.corps { display: grid; gap: 18px; padding: 20px 20px 22px; min-width: 0; }
+h1 {
+  font-family: var(--font-titre);
+  font-weight: 800;
+  font-size: clamp(34px, 7vw, 54px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1 small {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-texte);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--encre-douce);
+}
+.objectif { font-size: 16px; line-height: 1.5; max-width: 62ch; }
+.objectif b { font-weight: 700; }
+/* les cinq contrats du tableau : une ligne chacun, un liseré de la couleur de sa carte dans le jeu */
+.contrats { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 70ch; }
+.contrats li { padding: 5px 10px; border-left: 8px solid var(--c, var(--encre)); background: var(--papier-2); font-size: 14px; line-height: 1.4; }
+.contrats b { font-weight: 700; }
+
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 24px; }
+.commandes h2 {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--encre-douce);
+  margin-bottom: 6px;
+}
+.commandes dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 14px; line-height: 1.35; }
+.commandes dt { font-weight: 700; }
+kbd {
+  font-family: var(--font-texte); font-size: 12px; font-weight: 700;
+  padding: 1px 6px;
+  border: 2px solid var(--encre); border-bottom-width: 3px;
+  background: var(--papier-2);
+}
+.note {
+  font-size: 13px; line-height: 1.45; color: var(--encre-douce);
+  border-top: 2px dashed rgba(42, 36, 32, 0.35);
+  padding-top: 12px;
+  max-width: 70ch;
+}
+.depart { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+#jouer {
+  font-family: var(--font-titre); font-weight: 800; font-size: 24px;
+  padding: 10px 28px;
+  color: var(--encre);
+  background: var(--moutarde);
+  border: 3px solid var(--encre);
+  box-shadow: 4px 4px 0 var(--encre);
+  cursor: pointer;
+}
+#jouer:hover { background: #f0d063; }
+#jouer:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--encre); }
+#jouer:focus-visible { outline: 3px solid var(--goteose); outline-offset: 3px; }
+#jouer:disabled { cursor: progress; background: var(--papier-2); }
+.charge { display: grid; gap: 6px; min-width: 0; flex: 1 1 220px; font-size: 13px; color: var(--encre-douce); }
+.barre { height: 14px; border: 2px solid var(--encre); background: var(--papier-2); }
+.barre div { height: 100%; width: 0; background: var(--sauge); transition: width 0.2s linear; }
+.erreur { color: #9c3a1a; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .barre div { transition: none; }
+}
+</style>
+<style>
+/* Sur le portail : ses polices, servies par lui (aucune demande à un autre site), et le lien de retour du bandeau. */
+@font-face { font-family: "Alegreya Sans"; font-weight: 400; font-display: swap; src: url(../assets/polices/AlegreyaSans-Regular.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; src: url(../assets/polices/AlegreyaSans-Medium.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url(../assets/polices/AlegreyaSans-Bold.woff2) format("woff2"); }
+:root {
+  --font-titre: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif;
+  --font-texte: "Alegreya Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+/* (Alegreya Sans a un œil plus petit qu'Open Sans, pour qui les tailles de la fiche ont été choisies) */
+.objectif { font-size: 17px; }
+.contrats li, .commandes dl { font-size: 15.5px; }
+.note { font-size: 14.5px; }
+.bandeau { font-size: 14.5px; }
+.bandeau a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.bandeau a:focus-visible { outline: 3px solid var(--goteose); outline-offset: 2px; }
+.alpha { display: inline-block; margin-left: 6px; padding: 0 7px; border: 2px solid var(--encre); background: var(--moutarde); letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+
+<canvas id="canvas" tabindex="0" aria-label="Le jeu Hors-Cordon">Ton navigateur n'affiche pas les canevas.</canvas>
+
+<div id="accueil">
+  <article class="fiche">
+    <div class="bandeau"><span><a href="../">StoneValley</a> · Hors-Cordon <span class="alpha">Alpha</span></span><span>cinq contrats · solo · en 3D · 8 à 15 min</span></div>
+    <div class="corps">
+      <h1>Le tableau du jour<small>Mangrove, palier 1</small></h1>
+      <div class="depart">
+        <button id="jouer" type="button">Jouer</button>
+        <div class="charge" aria-live="polite">
+          <div class="barre" role="progressbar" aria-label="Chargement du jeu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="barre"></div></div>
+          <span id="etat">Prêt : rien n'est chargé tant que tu n'as pas appuyé.</span>
+        </div>
+      </div>
+      <p class="objectif">À l'Écluse, <b>choisis un contrat</b> sur le tableau du jour, puis « Partir ». Sur place, le suivi en haut à gauche dit ce qu'il reste à faire, et des repères mènent aux lieux. <b>La parcelle est vaste</b> (260 m sur 160) et change de paysage tous les 50 m : la carte, en haut à droite, a la couleur de ses onze milieux. Presque tous finissent de la même façon : tiens <b>60 secondes à une extraction</b> (le treuil ou la berge) pendant que les tournés convergent. Si tu tombes, tu perds ton sac. Une bête qui se ramasse va <b>bondir tout droit</b> : recule, cours de côté ou <b>glisse dessous</b>, elle te dépasse et met un instant à se reprendre. Le troisième coup de machette d'affilée est <b>lourd</b> : il renverse ce qui n'est pas une masse.</p>
+      <p class="objectif"><b>Il y a du relief, une cité et des dessous.</b> Un plateau bordé de <b>falaises</b> : on y monte par une rampe, et en tomber fait mal. Une cité et un dépôt abandonnés : on <b>entre</b> dans les immeubles, les maisons et les hangars (leur mur s'efface), à l'abri du ciel ; la cage d'escalier de la tour mène <b>au toit</b>. Des <b>galeries</b> (les points dorés de la carte) : on y descend par une tranchée ou une entrée de mine. Il y fait noir, il n'y a que ta lanterne, et des tournés y attendent.</p>
+      <p class="objectif"><b>Le ciel est contre toi.</b> Le temps change pendant la sortie (un bandeau l'annonce 12 secondes avant) : grêle, pluie noire, vent rouge, cendrée, verglas… En bas à gauche, la jauge d'<b>exposition</b> dit ce qu'il te prend : à 100, tu tombes deux secondes. Les palétuviers, les roseaux et les géants <b>abritent</b>. De temps à autre, une catastrophe (bandeau rouge) : <b>sors des cercles</b> au sol, <b>saute</b> les anneaux et les secousses, éloigne-toi de la trombe et du feu, monte quand l'eau monte.</p>
+      <p class="objectif"><b>Les bêtes ont été remodelées.</b> De près, elles portent leur pelage, leurs écailles ou leurs plumes ; de loin, ou si ton appareil peine, un modelé plus simple. « La vitrine », à l'Écluse, les montre toutes.</p>
+      <p class="objectif"><b>Ramasse, fabrique, emporte.</b> Chaque milieu a sa ressource à <b>cueillir</b> (un losange la marque), les caisses changent selon le lieu, et le geste du prélèvement prend aussi les <b>restes</b> d'un tourné. À l'Écluse, <b>« L'atelier »</b> en fait des soins, des ruses (appât, piège, fumigène…) et de l'équipement, sur un arbre de 30 recettes. En mission, la <b>ceinture</b> est en bas au milieu : touche une case pour t'en servir. Mort, tu perds le sac, ce que tu avais pris au coffre et l'équipement porté.</p>
+      <ul class="contrats">
+        <li style="--c:#3a7cdf"><b>Prise de sang</b> : 3 fioles de la fièvre du contrat, prises sur des tournés tués à la machette (le pistolet gâte le sang). Le rond de la carte dit où vit le banc.</li>
+        <li style="--c:#c0503a"><b>Purge</b> : fais tomber la présence des tournés à 30 %, puis brûle les 2 foyers.</li>
+        <li style="--c:#d8a04a"><b>Tenir le relais</b> : allume le relais et tiens dans son cercle pendant trois vagues. À 100 %, on vient te chercher.</li>
+        <li style="--c:#3fa79a"><b>Signal de détresse</b> : suis le signal jusqu'aux survivants, passe-les au Lecteur, ramène-les. Un incubant se stabilise, sinon il tourne en route.</li>
+        <li style="--c:#7da05a"><b>Relevé de terrain</b> : sans tuer, fiche des lignées au Lecteur et pose 3 capteurs.</li>
+      </ul>
+
+      <div class="commandes">
+        <section>
+          <h2>Clavier et souris</h2>
+          <dl>
+            <dt><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>bouger, par rapport à la caméra (WASD marche aussi)</dd>
+            <dt>souris</dt><dd>tourner la caméra, derrière le personnage. Clique dans le jeu pour la capturer</dd>
+            <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>tourner la caméra sans la souris</dd>
+            <dt><kbd>Maj</kbd></dt><dd>courir, ça fait du bruit</dd>
+            <dt><kbd>Espace</kbd></dt><dd>sauter : une caisse, un muret bas, une petite bête</dd>
+            <dt><kbd>C</kbd></dt><dd>glisser, en se déplaçant : on passe sous un bond, on fauche les bêtes pas trop lourdes</dd>
+            <dt>clic gauche</dt><dd>machette, silencieuse. Trois coups s'enchaînent : le troisième est lourd et renverse</dd>
+            <dt>clic droit</dt><dd>pistolet, 10 balles, bruyant</dd>
+            <dt><kbd>E</kbd> maintenu</dt><dd>Lecteur de fièvre, sur la bête au centre de l'écran</dd>
+            <dt><kbd>F</kbd> maintenu</dt><dd>le geste du moment : prélever, fouiller, cueillir, brûler, allumer, poser, stabiliser</dd>
+            <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dt><dd>la ceinture : un pansement, un appât, un piège…</dd>
+            <dt><kbd>Échap</kbd></dt><dd>pause : elle rend la souris</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Au doigt</h2>
+          <dl>
+            <dt>à gauche</dt><dd>un stick sous le pouce : bouger</dd>
+            <dt>à droite</dt><dd>glisser : tourner la caméra. On vise au centre de l'écran</dd>
+            <dt>boutons</dt><dd>Machette, Pistolet, Sauter, Glisser, Courir, Pause ; Lecteur et Agir se maintiennent. « Agir » prend le nom du geste possible : Prélever, Cueillir, Brûler, Poser…</dd>
+            <dt>ceinture</dt><dd>les cases en bas au milieu : toucher une case utilise son objet</dd>
+            <dt>écran</dt><dd>tiens le téléphone à l'horizontale</dd>
+          </dl>
+        </section>
+      </div>
+
+      <p class="note">Le tableau du jour est tiré du monde d'Orvane tel qu'il est à l'instant. Sans réseau, le jeu reprend sa dernière lecture, sinon la copie livrée avec lui (cycle 83). Rien n'est envoyé à Orvane. Ton coffre reste dans ce navigateur. Le jeu se charge en entier ici : près de 9 Mo, puis un moteur de 35 Mo une fois décompressé. Il est en 3D : sur un vieux téléphone, il peut ramer. C'est une version alpha : ses règles et ses réglages changent encore.</p>
+
+    </div>
+  </article>
+</div>
+
+<script>
+// Le moteur fait 35 Mo, au-delà de ce qu'un fichier de la page peut peser, et la page ne sert ni les .pck ni les .gz : le
+// moteur (index.wasm) et le paquet du jeu (index.pck) sont publiés compressés, sous moteur.wasm et paquet.wasm, et
+// décompressés ici, au vol, par le navigateur. On intercepte les demandes de Godot avant qu'il ne les fasse.
+(function () {
+  const fetchOrigine = window.fetch.bind(window);
+  async function peutEtreGunzip(corps) {
+    const lecteur = corps.getReader();
+    const premier = await lecteur.read();
+    const flux = new ReadableStream({
+      start(c) { if (!premier.done) c.enqueue(premier.value); else c.close(); },
+      async pull(c) { const r = await lecteur.read(); if (r.done) c.close(); else c.enqueue(r.value); },
+      cancel(raison) { return lecteur.cancel(raison); },
+    });
+    const v = premier.value;
+    const gzip = v && v.length > 1 && v[0] === 0x1f && v[1] === 0x8b;
+    return gzip ? flux.pipeThrough(new DecompressionStream('gzip')) : flux;
+  }
+  window.fetch = async function (entree, options) {
+    const url = typeof entree === 'string' ? entree : (entree && entree.url) || '';
+    const m = /(^|\/)index\.(wasm|pck)(\?|$)/.exec(url);
+    if (m) {
+      const wasm = m[2] === 'wasm';
+      const r = await fetchOrigine(url.replace(/index\.(wasm|pck)/, wasm ? 'moteur.wasm' : 'paquet.wasm'), options);
+      if (!r.ok) return r;
+      return new Response(await peutEtreGunzip(r.body), { status: 200, headers: { 'Content-Type': wasm ? 'application/wasm' : 'application/octet-stream' } });
+    }
+    return fetchOrigine(entree, options);
+  };
+}());
+</script>
+<script src="index.js"></script>
+<script>
+(function () {
+  const GODOT_CONFIG = {
+    args: [],
+    canvasResizePolicy: 2,
+    ensureCrossOriginIsolationHeaders: false,
+    executable: 'index',
+    experimentalVK: false,
+    fileSizes: { 'index.pck': 1327392, 'index.wasm': 35376909 },
+    focusCanvas: true,
+    gdextensionLibs: [],
+  };
+  const canvas = document.getElementById('canvas');
+  const accueil = document.getElementById('accueil');
+  const jouer = document.getElementById('jouer');
+  const etat = document.getElementById('etat');
+  const barre = document.getElementById('barre');
+  const barreRole = barre.parentElement;
+
+  function dire(texte, erreur) {
+    etat.textContent = texte;
+    etat.classList.toggle('erreur', !!erreur);
+  }
+  function progres(part) {
+    const p = Math.max(0, Math.min(100, Math.round(part * 100)));
+    barre.style.width = p + '%';
+    barreRole.setAttribute('aria-valuenow', String(p));
+  }
+
+  function manque() {
+    const m = typeof Engine === 'undefined' ? ['le moteur (index.js) ne s\'est pas chargé'] : Engine.getMissingFeatures({ threads: false });
+    if (typeof DecompressionStream === 'undefined') m.push('la décompression (DecompressionStream)');
+    if (typeof WebAssembly === 'undefined') m.push('WebAssembly');
+    return m;
+  }
+
+  let lance = false;
+  jouer.addEventListener('click', function () {
+    if (lance) return;
+    const m = manque();
+    if (m.length) {
+      dire('Ce navigateur ne peut pas lancer le jeu ; il lui manque : ' + m.join(', ') + '. Essaie un Chrome, Edge, Firefox ou Safari récent.', true);
+      return;
+    }
+    lance = true;
+    jouer.disabled = true;
+    dire('Chargement du jeu…');
+    const engine = new Engine(GODOT_CONFIG);
+    engine.startGame({
+      onProgress: function (actuel, total) {
+        if (actuel > 0 && total > 0) {
+          progres(actuel / total);
+          dire('Chargement du jeu… ' + (actuel / 1048576).toFixed(0) + ' Mo sur ' + (total / 1048576).toFixed(0));
+        }
+      },
+    }).then(function () {
+      progres(1);
+      accueil.hidden = true;
+      canvas.focus();
+    }, function (err) {
+      console.error(err);
+      lance = false;
+      jouer.disabled = false;
+      const msg = err && err.message ? err.message : String(err);
+      dire('Le jeu n\'a pas pu démarrer : ' + msg, true);
+    });
+  });
+}());
+</script>
+<script>
+// Au doigt, « Jouer » demande le plein écran, couché, là où le navigateur le permet (un téléphone Android). Un refus ne change
+// rien : le jeu se lance dans la page. Sur un iPhone, qui n'a pas de plein écran pour une page, on tourne l'appareil.
+(function () {
+  var jouer = document.getElementById('jouer');
+  jouer.addEventListener('click', function () {
+    // (l'écouteur de la page est passé avant celui-ci : le bouton n'est éteint que si le jeu se lance)
+    if (!jouer.disabled || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) return;
+    var page = document.documentElement;
+    if (!page.requestFullscreen) return;
+    try {
+      page.requestFullscreen({ navigationUI: 'hide' }).then(function () {
+        if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
+      }).catch(function () {});
+    } catch (e) {}
+  });
+}());
+</script>
+</body>
+</html>
