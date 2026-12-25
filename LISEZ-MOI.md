@@ -96,7 +96,7 @@ Les autres jeux ont chacun leur dépôt et leur adresse (`/stonevalley/`, `/Lisi
 | `hors-cordon/index.html` | la page : la fiche de départ, le bouton « Jouer », le lancement du moteur |
 | `hors-cordon/index.js`, `index.audio.worklet.js` | le chargeur de Godot 4.3 |
 | `hors-cordon/moteur.wasm` | le moteur de Godot, compressé (8 Mo ; 35 une fois ouvert). Il ne change pas d'une version du jeu à l'autre : le dépôt ne le garde qu'une fois |
-| `hors-cordon/paquet.wasm` | le jeu lui-même, compressé (10,4 Mo, dont l'essentiel pour ses modèles) : c'est lui qui change à chaque version |
+| `hors-cordon/paquet.wasm` | le jeu lui-même, compressé (14,3 Mo, dont l'essentiel pour ses modèles et 2,4 Mo de sons) : c'est lui qui change à chaque version |
 
 - **Le mettre à jour** : dans le dépôt du jeu, `ORVANE=<dépôt orvane> outils/page-portail.sh <ce dépôt>` refait les cinq fichiers. Rien ne s'écrit à la main dans `hors-cordon/`.
 - **L'essayer** : dans le dépôt du jeu, `node outils/portail.js <ce dépôt> <captures>` ouvre le portail à son adresse de production sans rien publier (un Chromium, un téléphone couché, tactile) : l'accueil, la fiche, « Jouer », le monde d'Orvane lu en ligne, le jeu rechargé sans le monde, le coffre gardé, un contrat lancé au doigt. L'essai du portail, lui, vérifie la fiche et la page sans lancer le moteur.
