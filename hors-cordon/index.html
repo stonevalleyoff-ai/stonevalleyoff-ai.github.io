@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hors-Cordon · StoneValley</title>
-<meta name="description" content="Hors-Cordon, en alpha : un jeu d'extraction en 3D dans la mangrove d'Orvane. Choisis un contrat, débarque, tiens sous un ciel hostile, et ressors avec ce que tu as pris.">
+<meta name="description" content="Hors-Cordon, en alpha : un jeu d'extraction en 3D dans la mangrove et la jungle d'Orvane. Choisis un contrat, débarque, tiens sous un ciel hostile, et ressors avec ce que tu as pris.">
 <meta name="theme-color" content="#15232a">
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/icones/apple-touch-icon.png">
@@ -184,7 +184,7 @@ kbd {
   <article class="fiche">
     <div class="bandeau"><span><a href="../">StoneValley</a> · Hors-Cordon <span class="alpha">Alpha</span></span><span>cinq contrats · solo · en 3D · 8 à 15 min</span></div>
     <div class="corps">
-      <h1>Le tableau du jour<small>Mangrove, palier 1</small></h1>
+      <h1>Le tableau du jour<small>Mangrove, palier 1 · Jungle, palier 3</small></h1>
       <div class="depart">
         <button id="jouer" type="button">Jouer</button>
         <div class="charge" aria-live="polite">
@@ -193,6 +193,7 @@ kbd {
         </div>
       </div>
       <p class="objectif">À l'Écluse, <b>choisis un contrat</b> sur le tableau du jour, puis « Partir ». Sur place, le suivi en haut à gauche dit ce qu'il reste à faire, et des repères mènent aux lieux. <b>La parcelle est vaste</b> (260 m sur 160) et change de paysage tous les 50 m : la carte, en haut à droite, a la couleur de ses onze milieux. Presque tous finissent de la même façon : tiens <b>60 secondes à une extraction</b> (le treuil ou la berge) pendant que les tournés convergent. Si tu tombes, tu perds ton sac. Une bête qui se ramasse va <b>bondir tout droit</b> : recule, cours de côté ou <b>glisse dessous</b>, elle te dépasse et met un instant à se reprendre. Le troisième coup de machette d'affilée est <b>lourd</b> : il renverse ce qui n'est pas une masse.</p>
+      <p class="objectif"><b>La jungle est ouverte.</b> En haut du tableau, <b>touche « La jungle »</b> : elle a ses propres contrats, les plantes et les bêtes qui y vivent dans Orvane, et elle est <b>plus dure</b> que la mangrove. Attention à la <b>Liver</b>, l'herbe basse aux pointes rousses : au pas, on passe ; <b>en courant, elle écorche et empoisonne</b> ; en sautant, on passe par-dessus.</p>
       <p class="objectif"><b>Il y a du relief, une cité et des dessous.</b> Un plateau bordé de <b>falaises</b> : on y monte par une rampe, et en tomber fait mal. Une cité et un dépôt abandonnés : on <b>entre</b> dans les immeubles, les maisons et les hangars (leur mur s'efface), à l'abri du ciel ; la cage d'escalier de la tour mène <b>au toit</b>. Des <b>galeries</b> (les points dorés de la carte) : on y descend par une tranchée ou une entrée de mine. Il y fait noir, il n'y a que ta lanterne, et des tournés y attendent.</p>
       <p class="objectif"><b>Le jeu a du son.</b> Monte le volume : la lame, les tirs, la voix des tournés (elle <b>gronde avant de bondir</b>, c'est le moment de frapper), tes pas, la pluie, le tonnerre. Sur un iPhone, le bouton silencieux le coupe. « Son », à l'Écluse et dans la pause, le coupe et le remet.</p>
       <p class="objectif"><b>Le combat est nerveux.</b> <b>Tiens le bouton Machette</b> : tu frappes le tourné le plus proche, <b>tout autour de toi</b>, et tu te <b>fends</b> jusqu'à lui ; tenu, le bouton ne frappe jamais dans le vide. Un simple appui frappe droit devant la caméra. Les coups portés d'affilée montent une <b>série</b> et remplissent l'arc autour du viseur : plein, tu es <b>déchaîné</b> sept secondes, plus rapide et plus fort. Frappe ou tire une bête <b>quand elle s'élance</b> (un losange d'ambre s'allume au-dessus d'elle) : c'est un <b>contre</b>, elle prend double et reste sonnée. Une bête <b>à terre</b> prend double aussi.</p>
@@ -238,7 +239,7 @@ kbd {
         </section>
       </div>
 
-      <p class="note">Le tableau du jour est tiré du monde d'Orvane tel qu'il est à l'instant. Sans réseau, le jeu reprend sa dernière lecture, sinon la copie livrée avec lui (cycle 83). Rien n'est envoyé à Orvane. Ton coffre reste dans ce navigateur. Le jeu se charge en entier ici : près de 9 Mo, puis un moteur de 35 Mo une fois décompressé. Il est en 3D : sur un vieux téléphone, il peut ramer. C'est une version alpha : ses règles et ses réglages changent encore.</p>
+      <p class="note">Le tableau du jour est tiré du monde d'Orvane tel qu'il est à l'instant. Sans réseau, le jeu reprend sa dernière lecture, sinon la copie livrée avec lui (cycle 83 pour la mangrove, 95 pour la jungle). Rien n'est envoyé à Orvane. Ton coffre reste dans ce navigateur. Le jeu se charge en entier ici : près de 19 Mo, dont 8 pour le moteur. Il est en 3D : sur un vieux téléphone, il peut ramer. C'est une version alpha : ses règles et ses réglages changent encore.</p>
 
     </div>
   </article>
@@ -284,7 +285,7 @@ kbd {
     ensureCrossOriginIsolationHeaders: false,
     executable: 'index',
     experimentalVK: false,
-    fileSizes: { 'index.pck': 9687584, 'index.wasm': 35376909 },
+    fileSizes: { 'index.pck': 11227728, 'index.wasm': 35376909 },
     focusCanvas: true,
     gdextensionLibs: [],
   };
