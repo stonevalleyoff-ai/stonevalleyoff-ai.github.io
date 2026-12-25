@@ -110,14 +110,15 @@ window.SV_JEUX = [
     plateformes: 'Navigateur, clavier et souris ou tactile',
     lien: 'https://stonevalleyoff-ai.github.io/hors-cordon/',
     accroche: 'Passe le cordon. Fais le travail. Ressors.',
-    resume: 'Un jeu d\'extraction en 3D. Tu prends un contrat, tu débarques dans la mangrove d\'Orvane, et tu en ressors, ou pas, avec ce que tu as pris.',
+    resume: 'Un jeu d\'extraction en 3D. Tu prends un contrat, tu débarques dans la mangrove ou la jungle d\'Orvane, et tu en ressors, ou pas, avec ce que tu as pris.',
     recit: [
-      'Au-delà du cordon, la mangrove est aux tournés : des bêtes prises par une fièvre. Toi, tu es le Passeur. À l\'Écluse, le tableau du jour affiche ses contrats : une prise de sang, une purge, un relais à tenir, des survivants à ramener, un relevé à faire sans tuer.',
+      'Au-delà du cordon, la mangrove et la jungle sont aux tournés : des bêtes prises par une fièvre. Toi, tu es le Passeur. À l\'Écluse, le tableau du jour affiche ses contrats : une prise de sang, une purge, un relais à tenir, des survivants à ramener, un relevé à faire sans tuer.',
       'Sur place, rien ne t\'aide. La parcelle est vaste, avec ses falaises, sa cité abandonnée et ses galeries. Le ciel change et il use : grêle, pluie noire, vent rouge. Le bruit attire. Tu remplis l\'objectif, tu tiens soixante secondes à l\'extraction, et ce que tu rapportes nourrit l\'atelier. Si tu tombes, tu perds ton sac.'
     ],
     forts: [
-      'Cinq contrats, tirés du monde d\'Orvane tel qu\'il est le jour où tu joues',
-      'Une parcelle de 260 m sur 160 : mangrove, falaises, cité, hangars, souterrains',
+      'Deux destinations, la mangrove et la jungle, chacune avec les bêtes et les plantes qui y vivent dans Orvane',
+      'Cinq contrats par destination, tirés du monde d\'Orvane tel qu\'il est le jour où tu joues',
+      'Une parcelle de 260 m sur 160 : forêt, falaises, cité, hangars, souterrains',
       'Dix-huit créatures, une par lignée d\'Orvane, et la fièvre qui les tourne',
       'Un ciel contre toi, et des catastrophes : foudre, trombe, braises',
       'Un combat nerveux : les coups s\'enchaînent, la série monte, la furie te déchaîne',
