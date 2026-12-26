@@ -122,6 +122,7 @@ window.SV_JEUX = [
       'Dix-huit créatures, une par lignée d\'Orvane, et la fièvre qui les tourne',
       'Un ciel contre toi, propre à chaque destination, et des catastrophes : foudre, trombe, braises, arbres géants qui tombent dans la jungle',
       'Un combat nerveux : les coups s\'enchaînent, la série monte, la furie te déchaîne',
+      'Un personnage agile : il court, saute par-dessus les bêtes, glisse dessous, roule et passe en salto',
       'Un corps qui casse : une jambe, un bras, ton sang, et l\'arme que tu lâches',
       'Un bruit propre à chaque arme, et chaque bruit porte : à trop tirer, un biome voisin répond et envoie ses bêtes',
       'Du son, à gauche et à droite : les tirs, les lames, la voix des tournés, tes pas, la forêt',
